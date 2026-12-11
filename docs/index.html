@@ -22,6 +22,7 @@
       --ink-l: oklch(17% 0.012 260);      --ink-d: oklch(94% 0.005 85);
       --mut-l: oklch(44% 0.012 260);      --mut-d: oklch(68% 0.01 260);
       --rule-l: oklch(86% 0.008 85);      --rule-d: oklch(28% 0.01 260);
+      --rule-s-l: oklch(72% 0.01 85);     --rule-s-d: oklch(38% 0.012 260);
       --acc-l: oklch(45% 0.16 254);       --acc-d: oklch(73% 0.13 248);
       --acc-bg-l: oklch(94% 0.025 250);   --acc-bg-d: oklch(23% 0.04 252);
       --ok-l: oklch(43% 0.13 152);        --ok-d: oklch(74% 0.14 152);
@@ -36,6 +37,7 @@
       --ink: light-dark(var(--ink-l), var(--ink-d));
       --mut: light-dark(var(--mut-l), var(--mut-d));
       --rule: light-dark(var(--rule-l), var(--rule-d));
+      --rule-s: light-dark(var(--rule-s-l), var(--rule-s-d));
       --acc: light-dark(var(--acc-l), var(--acc-d));
       --acc-bg: light-dark(var(--acc-bg-l), var(--acc-bg-d));
       --ok: light-dark(var(--ok-l), var(--ok-d));
@@ -44,6 +46,12 @@
       --bad-bg: light-dark(var(--bad-bg-l), var(--bad-bg-d));
       --warn: light-dark(var(--warn-l), var(--warn-d));
       --warn-bg: light-dark(var(--warn-bg-l), var(--warn-bg-d));
+
+      --code-bg: oklch(15% 0.008 260);
+      --code-bar: oklch(19% 0.009 260);
+      --code-rule: oklch(29% 0.01 260);
+      --code-ink: oklch(92% 0.006 85);
+      --code-mut: oklch(64% 0.01 260);
 
       --serif: "IBM Plex Serif", Georgia, serif;
       --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -59,9 +67,12 @@
       background: var(--bg);
       color: var(--ink);
       line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
     }
+    h1, h2, h3 { text-wrap: balance; }
+    p, li { text-wrap: pretty; }
     a { color: var(--acc); text-decoration: none; }
-    a:hover { text-decoration: underline; }
+    a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
     .wrap { width: min(1140px, calc(100% - 36px)); margin-inline: auto; }
     header {
@@ -78,39 +89,82 @@
       font-family: var(--mono); font-weight: 600; font-size: 14px;
       color: var(--ink); display: inline-flex; gap: 8px; align-items: baseline;
     }
+    .brand:hover { text-decoration: none; }
     .brand small { color: var(--mut); font-weight: 500; font-size: 11px; }
     .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .btn {
       appearance: none; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
       font-family: var(--mono); font-size: 12px; font-weight: 500;
       padding: 6px 11px; border-radius: 6px;
       border: 1px solid var(--rule); background: var(--surf); color: var(--ink);
+      white-space: nowrap;
     }
-    .btn:hover { border-color: var(--acc); color: var(--acc); }
+    .btn:hover { border-color: var(--acc); color: var(--acc); text-decoration: none; }
     .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
     .btn.primary:hover { background: var(--acc); border-color: var(--acc); color: #fff; }
     .btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
     main { padding: 28px 0 56px; }
     h1 {
-      font-family: var(--serif); font-weight: 500; font-size: clamp(1.65rem, 3vw, 2.3rem);
-      margin: 0 0 8px; letter-spacing: -0.02em;
+      font-family: var(--serif); font-weight: 500; font-size: clamp(1.7rem, 3vw, 2.35rem);
+      margin: 0 0 10px; letter-spacing: -0.02em; line-height: 1.15;
     }
-    .lead { margin: 0 0 22px; color: var(--mut); max-width: 72ch; font-size: 14.5px; }
+    .lead { margin: 0 0 22px; color: var(--mut); max-width: 74ch; font-size: 14.5px; }
 
+    /* Dropzone */
     .dropzone {
-      border: 1.5px dashed var(--rule); border-radius: 10px;
-      padding: 26px 20px; text-align: center; background: var(--surf);
+      border: 1.5px dashed var(--rule-s); border-radius: 10px;
+      padding: 22px 20px; text-align: center; background: var(--surf);
       transition: border-color 0.15s, background 0.15s;
     }
     .dropzone.drag { border-color: var(--acc); background: var(--acc-bg); }
-    .drop-title { font-weight: 600; font-size: 15px; margin-bottom: 6px; }
-    .drop-sub { font-family: var(--mono); font-size: 12px; color: var(--mut); margin-bottom: 16px; }
+    .drop-title { font-weight: 600; font-size: 15px; margin-bottom: 5px; }
+    .drop-sub { font-family: var(--mono); font-size: 12px; color: var(--mut); margin-bottom: 14px; }
     .drop-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 
+    /* Built-in Live Demo Scenario Cards */
+    .demo-section { margin-top: 18px; }
+    .demo-kicker {
+      font-family: var(--mono); font-size: 11px; font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase; color: var(--acc);
+      margin-bottom: 8px;
+    }
+    .demo-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .demo-card {
+      border: 1px solid var(--rule); border-radius: 8px;
+      padding: 14px 15px; background: var(--bg);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .demo-card.active {
+      border-color: var(--acc);
+      background: var(--acc-bg);
+    }
+    .demo-card-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      margin-bottom: 5px;
+    }
+    .demo-card h3 {
+      margin: 0; font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--ink);
+    }
+    .demo-size {
+      font-family: var(--mono); font-size: 11px; color: var(--mut); white-space: nowrap;
+    }
+    .demo-card p { margin: 0; font-size: 12.8px; color: var(--mut); line-height: 1.48; }
+    .demo-card-foot {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .dl-links { display: inline-flex; flex-wrap: wrap; gap: 8px; font-family: var(--mono); font-size: 11px; }
+    .dl-links a { color: var(--mut); }
+    .dl-links a:hover { color: var(--acc); }
+
     .status-banner {
-      margin-top: 16px; padding: 10px 14px; border-radius: 6px;
+      margin-top: 18px; padding: 10px 14px; border-radius: 6px;
       font-family: var(--mono); font-size: 12px; display: none;
     }
     .status-banner.err { display: block; background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad); }
@@ -118,7 +172,7 @@
 
     .kpis {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-      gap: 12px; margin: 22px 0;
+      gap: 12px; margin: 18px 0;
     }
     .kpi {
       border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; background: var(--surf);
@@ -131,7 +185,7 @@
 
     .panel {
       border: 1px solid var(--rule); border-radius: 8px; background: var(--bg);
-      margin-top: 20px; overflow: hidden;
+      margin-top: 18px; overflow: hidden;
     }
     .panel-head {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
@@ -165,11 +219,68 @@
     .chart-box { padding: 16px; border-bottom: 1px solid var(--rule); }
     .chart-svg { display: block; width: 100%; height: auto; }
 
+    /* Guide: What are .hqsnap & .hqlog + Where to get them */
+    .guide-band {
+      margin-top: 38px; padding-top: 30px;
+      border-top: 1px solid var(--rule-s);
+    }
+    .guide-band h2 {
+      font-family: var(--serif); font-weight: 500; font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+      margin: 6px 0 8px; letter-spacing: -0.015em;
+    }
+    .guide-sub { margin: 0 0 20px; color: var(--mut); font-size: 14px; max-width: 72ch; }
+    .guide-grid {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+      gap: 20px; align-items: start;
+    }
+    .fmt-cards { display: flex; flex-direction: column; gap: 12px; }
+    .fmt-card {
+      border: 1px solid var(--rule); border-radius: 8px;
+      padding: 16px 18px; background: var(--surf);
+    }
+    .fmt-tag {
+      font-family: var(--mono); font-size: 11px; font-weight: 600;
+      color: var(--acc); text-transform: uppercase; letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+    .fmt-card h3 { margin: 0 0 6px; font-size: 15.5px; font-weight: 600; color: var(--ink); }
+    .fmt-card p { margin: 0; font-size: 13.5px; color: var(--mut); line-height: 1.55; }
+
+    .code-box {
+      color-scheme: dark;
+      background: var(--code-bg); color: var(--code-ink);
+      border: 1px solid var(--code-rule); border-radius: 8px; overflow: hidden;
+    }
+    .code-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 14px; background: var(--code-bar); border-bottom: 1px solid var(--code-rule);
+      font-family: var(--mono); font-size: 11.5px; color: var(--code-mut);
+    }
+    .copy-btn {
+      appearance: none; cursor: pointer;
+      border: 1px solid var(--code-rule); background: transparent; color: var(--code-ink);
+      font-family: var(--mono); font-size: 11px; padding: 3px 9px; border-radius: 4px;
+    }
+    .copy-btn:hover { border-color: var(--acc); color: var(--acc); }
+    .code-box pre {
+      margin: 0; padding: 14px 16px; overflow-x: auto;
+      font-family: var(--mono); font-size: 12.2px; line-height: 1.62;
+    }
+    .code-note {
+      padding: 10px 16px; border-top: 1px solid var(--code-rule);
+      font-size: 12.5px; color: var(--code-mut); background: var(--code-bar);
+    }
+    .code-note a { color: oklch(76% 0.12 248); }
+
     footer {
       border-top: 1px solid var(--rule); padding: 20px 0;
       font-family: var(--mono); font-size: 12px; color: var(--mut);
     }
     .foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+
+    @media (max-width: 900px) {
+      .demo-grid, .guide-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -177,40 +288,148 @@
     <div class="wrap bar">
       <a class="brand" href="#">
         <span>hq-inspector</span>
-        <small>v0.2 · 100% local · zero backend</small>
+        <small>v0.2 · 100%&nbsp;local · zero backend</small>
       </a>
       <div class="controls">
         <button id="lang-en" class="btn" type="button" aria-pressed="true">EN</button>
         <button id="lang-ru" class="btn" type="button" aria-pressed="false">RU</button>
-        <button id="theme-btn" class="btn" type="button">Theme</button>
-        <a class="btn" href="https://github.com/ANYCRUDE/pg_hqsphere" target="_blank" rel="noopener noreferrer">pg_hqsphere ↗</a>
-        <a class="btn" href="https://github.com/ANYCRUDE/hq-inspector" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <button id="theme-btn" class="btn" type="button" data-i18n="btn_theme">Theme</button>
+        <a class="btn" href="https://anycrude.github.io/pg_hqsphere/" target="_blank" rel="noopener noreferrer">pg_hqsphere&nbsp;↗</a>
+        <a class="btn" href="https://github.com/ANYCRUDE/hq-inspector" target="_blank" rel="noopener noreferrer">GitHub&nbsp;↗</a>
       </div>
     </div>
   </header>
 
   <main class="wrap">
-    <h1 data-i18n="title">Local Binary Inspector for .hqsnap &amp; .hqlog</h1>
+    <h1 data-i18n="title">Local Binary Inspector for&nbsp;.hqsnap &amp;&nbsp;.hqlog</h1>
     <p class="lead" data-i18n="lead">
-      Drop one .hqsnap (integrity &amp; stego audit), two .hqsnap files (algebraic diff: XOR, block swaps, new alerts), or one .hqlog (streaming entropy &amp; encryption burst timeline). All IEEE CRC32 checks and HQS1 math run locally in your browser — nothing is uploaded.
+      Inspect portable security snapshots (.hqsnap) and&nbsp;live entropy logs (.hqlog) generated by&nbsp;the&nbsp;HQ-Sphere CLI or&nbsp;GitHub Action. All&nbsp;IEEE CRC32 checks and&nbsp;HQS1 math run 100%&nbsp;locally in&nbsp;your browser&nbsp;— nothing is&nbsp;uploaded.
     </p>
 
     <div id="dropzone" class="dropzone">
-      <div class="drop-title" data-i18n="drop_title">Drop .hqsnap or .hqlog files here (select 2 .hqsnap files to diff)</div>
-      <div class="drop-sub" data-i18n="drop_sub">Supports HQSNAP01 (directory snapshot) · HQSLOG01 (96 B/record append-only stream log)</div>
+      <div class="drop-title" data-i18n="drop_title">Drop .hqsnap or&nbsp;.hqlog files here (select 2&nbsp;.hqsnap files to&nbsp;diff)</div>
+      <div class="drop-sub" data-i18n="drop_sub">Don’t have your own files yet? Pick a&nbsp;built-in real demo below or&nbsp;download sample files to&nbsp;drag&nbsp;&amp;&nbsp;drop.</div>
       <div class="drop-actions">
-        <label class="btn primary" style="display:inline-flex;align-items:center">
+        <label class="btn primary">
           <span data-i18n="btn_pick">Open file(s)…</span>
           <input id="file-input" type="file" multiple accept=".hqsnap,.hqlog" hidden />
         </label>
-        <button id="demo-diff" class="btn" type="button" data-i18n="btn_demo_diff">Load Demo: v1 → v2 Diff (.hqsnap)</button>
-        <button id="demo-snap" class="btn" type="button" data-i18n="btn_demo_snap">Load Demo: Audit (.hqsnap)</button>
-        <button id="demo-log" class="btn" type="button" data-i18n="btn_demo_log">Load Demo: Stream Burst (.hqlog)</button>
+        <a class="btn" href="#guide" data-i18n="btn_guide">What are .hqsnap / .hqlog?&nbsp;↓</a>
+      </div>
+    </div>
+
+    <div class="demo-section">
+      <div class="demo-kicker" data-i18n="demo_kicker">Built-in Real Demos (generated by&nbsp;Rust hqs&nbsp;v0.2.0) — click to&nbsp;open or&nbsp;download</div>
+      <div class="demo-grid">
+        <article id="card-diff" class="demo-card">
+          <div>
+            <div class="demo-card-head">
+              <h3 data-i18n="d1_t">1. Release Diff (v1&nbsp;→&nbsp;v2)</h3>
+              <span class="demo-size">865&nbsp;B + 866&nbsp;B</span>
+            </div>
+            <p data-i18n="d1_p">Compares two folder snapshots and&nbsp;exposes XOR obfuscation, block swapping (Δθ), and&nbsp;a&nbsp;newly injected JPEG EOF trailer.</p>
+          </div>
+          <div class="demo-card-foot">
+            <button id="demo-diff" class="btn primary" type="button" data-i18n="btn_open_demo">Open in&nbsp;Inspector</button>
+            <span class="dl-links">
+              <a href="./demo/release_v1.hqsnap" download="release_v1.hqsnap">↓&nbsp;v1.hqsnap</a>
+              <a href="./demo/release_v2.hqsnap" download="release_v2.hqsnap">↓&nbsp;v2.hqsnap</a>
+            </span>
+          </div>
+        </article>
+
+        <article id="card-snap" class="demo-card">
+          <div>
+            <div class="demo-card-head">
+              <h3 data-i18n="d2_t">2. Folder Security Audit</h3>
+              <span class="demo-size">866&nbsp;B · .hqsnap</span>
+            </div>
+            <p data-i18n="d2_p">Audits every file in&nbsp;a&nbsp;release folder: noise ratio, media dimensions, HQS1 harmonic energies, and&nbsp;stego/EOF alerts.</p>
+          </div>
+          <div class="demo-card-foot">
+            <button id="demo-snap" class="btn" type="button" data-i18n="btn_open_demo">Open in&nbsp;Inspector</button>
+            <span class="dl-links">
+              <a href="./demo/release_v2.hqsnap" download="release_v2.hqsnap">↓&nbsp;release_v2.hqsnap</a>
+            </span>
+          </div>
+        </article>
+
+        <article id="card-log" class="demo-card">
+          <div>
+            <div class="demo-card-head">
+              <h3 data-i18n="d3_t">3. Stream Encryption Burst</h3>
+              <span class="demo-size">1.1&nbsp;KB · .hqlog</span>
+            </div>
+            <p data-i18n="d3_p">Visualizes an&nbsp;append-only stream telemetry log (96&nbsp;B/window): plaintext traffic suddenly hit by&nbsp;an&nbsp;encryption burst &amp;&nbsp;embedded payload.</p>
+          </div>
+          <div class="demo-card-foot">
+            <button id="demo-log" class="btn" type="button" data-i18n="btn_open_demo">Open in&nbsp;Inspector</button>
+            <span class="dl-links">
+              <a href="./demo/traffic.hqlog" download="traffic.hqlog">↓&nbsp;traffic.hqlog</a>
+            </span>
+          </div>
+        </article>
       </div>
     </div>
 
     <div id="status" class="status-banner" role="status"></div>
     <div id="output"></div>
+
+    <!-- GUIDE: WHAT ARE THESE FILES & WHERE TO GET THEM -->
+    <section id="guide" class="guide-band">
+      <div class="demo-kicker" data-i18n="guide_kicker">Quick Guide · Formats &amp;&nbsp;How to&nbsp;Generate Your Own</div>
+      <h2 data-i18n="guide_title">What are .hqsnap and&nbsp;.hqlog files&nbsp;— and&nbsp;where do&nbsp;they come from?</h2>
+      <p class="guide-sub" data-i18n="guide_sub">
+        Instead of&nbsp;storing gigabytes of&nbsp;raw backups or&nbsp;pcap dumps, the&nbsp;hqs CLI compresses any folder or&nbsp;byte stream into compact, CRC32-verified binary artifacts built on&nbsp;HQ-Sphere’s 56-byte harmonic-quaternion math.
+      </p>
+
+      <div class="guide-grid">
+        <div class="fmt-cards">
+          <div class="fmt-card">
+            <div class="fmt-tag">HQSNAP01 · Directory Snapshot</div>
+            <h3 data-i18n="f1_t">.hqsnap — Compact Integrity &amp;&nbsp;Stego Map of&nbsp;a&nbsp;Folder</h3>
+            <p data-i18n="f1_p">Records a&nbsp;56-byte HQS1 fingerprint, noise ratio, and&nbsp;PNG/WebP/BMP/WAV/JPEG stego &amp;&nbsp;EOF verdicts for&nbsp;every file in&nbsp;a&nbsp;repo or&nbsp;release (63&nbsp;files / 6.4&nbsp;MB fit into 8.7&nbsp;KB). Drop 1&nbsp;file to&nbsp;audit, or&nbsp;drop 2&nbsp;files (v1&nbsp;+&nbsp;v2) to&nbsp;spot XOR obfuscation, reordered blocks, or&nbsp;new hidden payloads.</p>
+          </div>
+
+          <div class="fmt-card">
+            <div class="fmt-tag">HQSLOG01 · Append-Only Stream Telemetry</div>
+            <h3 data-i18n="f2_t">.hqlog — 96&nbsp;B/Window Entropy &amp;&nbsp;Anomaly Flight Recorder</h3>
+            <p data-i18n="f2_p">Produced by&nbsp;piping network traffic, disk images, or&nbsp;backup streams through hqs watch. Each fixed 96-byte record carries its own IEEE CRC32, noise score, structural shift, and&nbsp;alert flags (ENCRYPTION_BURST, EMBEDDED_ANOMALY) so&nbsp;even crash-truncated logs open cleanly.</p>
+          </div>
+
+          <div class="fmt-card">
+            <div class="fmt-tag">CI/CD &amp;&nbsp;PostgreSQL</div>
+            <h3 data-i18n="f3_t">Where else do&nbsp;.hqsnap files come from?</h3>
+            <p data-i18n="f3_p">Use ANYCRUDE/hqs-audit-action@v1 in&nbsp;GitHub Actions to&nbsp;attach a&nbsp;.hqsnap artifact to&nbsp;every PR automatically, or&nbsp;run hqs export --format sql to&nbsp;load snapshots directly into PostgreSQL (pg_hqsphere).</p>
+          </div>
+        </div>
+
+        <div class="code-box">
+          <div class="code-bar">
+            <span data-i18n="code_lbl">Generate your own .hqsnap &amp;&nbsp;.hqlog (Linux / macOS)</span>
+            <button id="copy-cli" class="copy-btn" type="button" data-i18n="btn_copy">Copy</button>
+          </div>
+          <pre id="cli-snippet"># 1. Download prebuilt Linux binary (v0.2.0) or build from source:
+curl -fsSL https://github.com/ANYCRUDE/pg_hqsphere/releases/download/v0.2.0/hqs-linux-x86_64.tar.gz | tar -xz
+# Or on macOS / any OS with Rust:
+# git clone https://github.com/ANYCRUDE/pg_hqsphere.git &amp;&amp; cd pg_hqsphere
+# cargo build --release -p hqs-cli
+
+# 2. Snapshot any directory into a compact .hqsnap file:
+./hqs snapshot ./my-project --out release_v1.hqsnap
+
+# 3. Record live stream / traffic telemetry into .hqlog:
+cat stream.bin | ./hqs watch --out traffic.hqlog --window-kb 64
+
+# 4. Drag &amp; drop release_v1.hqsnap (or two .hqsnap files) above!</pre>
+          <div class="code-note">
+            <span data-i18n="code_note_pre">GitHub Action for&nbsp;automatic PR snapshots:</span>
+            <a href="https://github.com/ANYCRUDE/hqs-audit-action" target="_blank" rel="noopener noreferrer">ANYCRUDE/hqs-audit-action@v1&nbsp;↗</a> ·
+            <a href="https://github.com/ANYCRUDE/pg_hqsphere/releases/tag/v0.2.0" target="_blank" rel="noopener noreferrer">v0.2.0&nbsp;Releases&nbsp;↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -233,39 +452,154 @@
 
     const I18N = {
       en: {
-        title: 'Local Binary Inspector for .hqsnap & .hqlog',
-        lead: 'Drop one .hqsnap (integrity & stego audit), two .hqsnap files (algebraic diff: XOR, block swaps, new alerts), or one .hqlog (streaming entropy & encryption burst timeline). All IEEE CRC32 checks and HQS1 math run locally in your browser — nothing is uploaded.',
-        drop_title: 'Drop .hqsnap or .hqlog files here (select 2 .hqsnap files to diff)',
-        drop_sub: 'Supports HQSNAP01 (directory snapshot) · HQSLOG01 (96 B/record append-only stream log)',
+        btn_theme: 'Theme',
+        title: 'Local Binary Inspector for\u00A0.hqsnap &\u00A0.hqlog',
+        lead: 'Inspect portable security snapshots (.hqsnap) and\u00A0live entropy logs (.hqlog) generated by\u00A0the\u00A0HQ-Sphere CLI or\u00A0GitHub Action. All\u00A0IEEE CRC32 checks and\u00A0HQS1 math run 100%\u00A0locally in\u00A0your browser\u00A0— nothing is\u00A0uploaded.',
+        drop_title: 'Drop .hqsnap or\u00A0.hqlog files here (select 2\u00A0.hqsnap files to\u00A0diff)',
+        drop_sub: 'Don’t have your own files yet? Pick a\u00A0built-in real demo below or\u00A0download sample files to\u00A0drag &\u00A0drop.',
         btn_pick: 'Open file(s)…',
-        btn_demo_diff: 'Load Demo: v1 → v2 Diff (.hqsnap)',
-        btn_demo_snap: 'Load Demo: Audit (.hqsnap)',
-        btn_demo_log: 'Load Demo: Stream Burst (.hqlog)',
+        btn_guide: 'What are .hqsnap / .hqlog?\u00A0↓',
+        demo_kicker: 'Built-in Real Demos (generated by\u00A0Rust hqs\u00A0v0.2.0)\u00A0— click to\u00A0open or\u00A0download',
+        d1_t: '1.\u00A0Release Diff (v1\u00A0→\u00A0v2)',
+        d1_p: 'Compares two folder snapshots and\u00A0exposes XOR obfuscation, block swapping (Δθ), and\u00A0a\u00A0newly injected JPEG EOF trailer.',
+        d2_t: '2.\u00A0Folder Security Audit',
+        d2_p: 'Audits every file in\u00A0a\u00A0release folder: noise ratio, media dimensions, HQS1 harmonic energies, and\u00A0stego/EOF alerts.',
+        d3_t: '3.\u00A0Stream Encryption Burst',
+        d3_p: 'Visualizes an\u00A0append-only stream telemetry log (96\u00A0B/window): plaintext traffic suddenly hit by\u00A0an\u00A0encryption burst &\u00A0embedded payload.',
+        btn_open_demo: 'Open in\u00A0Inspector',
+        guide_kicker: 'Quick Guide · Formats &\u00A0How to\u00A0Generate Your Own',
+        guide_title: 'What are .hqsnap and\u00A0.hqlog files\u00A0— and\u00A0where do\u00A0they come from?',
+        guide_sub: 'Instead of\u00A0storing gigabytes of\u00A0raw backups or\u00A0pcap dumps, the\u00A0hqs CLI compresses any folder or\u00A0byte stream into compact, CRC32-verified binary artifacts built on\u00A0HQ-Sphere’s 56-byte harmonic-quaternion math.',
+        f1_t: '.hqsnap\u00A0— Compact Integrity &\u00A0Stego Map of\u00A0a\u00A0Folder',
+        f1_p: 'Records a\u00A056-byte HQS1 fingerprint, noise ratio, and\u00A0PNG/WebP/BMP/WAV/JPEG stego &\u00A0EOF verdicts for\u00A0every file in\u00A0a\u00A0repo or\u00A0release (63\u00A0files / 6.4\u00A0MB fit into 8.7\u00A0KB). Drop 1\u00A0file to\u00A0audit, or\u00A0drop 2\u00A0files (v1\u00A0+\u00A0v2) to\u00A0spot XOR obfuscation, reordered blocks, or\u00A0new hidden payloads.',
+        f2_t: '.hqlog\u00A0— 96\u00A0B/Window Entropy &\u00A0Anomaly Flight Recorder',
+        f2_p: 'Produced by\u00A0piping network traffic, disk images, or\u00A0backup streams through hqs watch. Each fixed 96-byte record carries its own IEEE CRC32, noise score, structural shift, and\u00A0alert flags (ENCRYPTION_BURST, EMBEDDED_ANOMALY) so\u00A0even crash-truncated logs open cleanly.',
+        f3_t: 'Where else do\u00A0.hqsnap files come from?',
+        f3_p: 'Use ANYCRUDE/hqs-audit-action@v1 in\u00A0GitHub Actions to\u00A0attach a\u00A0.hqsnap artifact to\u00A0every PR automatically, or\u00A0run hqs export --format sql to\u00A0load snapshots directly into PostgreSQL (pg_hqsphere).',
+        code_lbl: 'Generate your own .hqsnap &\u00A0.hqlog (Linux / macOS)',
+        btn_copy: 'Copy',
+        btn_copied: 'Copied',
+        code_note_pre: 'GitHub Action for\u00A0automatic PR snapshots:',
+        kpi_files: 'Files',
+        kpi_size: 'Total Size',
+        kpi_alerts: 'Security Alerts',
+        kpi_crc: 'IEEE CRC32 OK',
+        kpi_unchanged: 'Unchanged',
+        kpi_changed: 'Changed',
+        kpi_add_rem: 'Added / Removed',
+        kpi_new_alerts: 'New Alerts',
+        kpi_windows: 'Windows (96\u00A0B/rec)',
+        kpi_volume: 'Stream Volume',
+        kpi_bursts: 'Encryption Bursts',
+        kpi_emb: 'Embedded Anomalies',
+        ph_filter: 'Filter path or\u00A0alert…',
+        btn_alerts_only: 'Alerts only',
+        th_path: 'Path',
+        th_size: 'Size',
+        th_noise: 'Noise',
+        th_media: 'Media',
+        th_verdict: 'Verdict',
+        th_energies: 'HQS1 Energies',
+        th_class: 'Class',
+        th_dinv: 'd_inv (XOR)',
+        th_theta: 'Δθ (Order)',
+        th_detail: 'Detail',
+        th_window: 'Window',
+        th_offset: 'Offset',
+        th_len: 'Length',
+        th_anom: 'Anomalies',
+        th_alert: 'Alert',
+        st_demo_prefix: 'Loaded built-in demo · ',
       },
       ru: {
-        title: 'Локальный инспектор для .hqsnap и .hqlog',
-        lead: 'Перетащите один .hqsnap (аудит целостности и стеганографии), два .hqsnap (алгебраический diff: XOR, перестановка блоков, новые алерты) или .hqlog (таймлайн энтропии и всплесков шифрования). Проверка IEEE CRC32 и расчёт HQS1 работают локально в браузере — файлы никуда не отправляются.',
-        drop_title: 'Перетащите .hqsnap или .hqlog сюда (выберите 2 файла .hqsnap для diff)',
-        drop_sub: 'Поддерживаются HQSNAP01 (снимок папки) · HQSLOG01 (потоковый лог 96 Б/запись)',
+        btn_theme: 'Тема',
+        title: 'Локальный инспектор для\u00A0.hqsnap и\u00A0.hqlog',
+        lead: 'Открывайте портативные снимки безопасности (.hqsnap) и\u00A0потоковые логи энтропии (.hqlog), созданные утилитой hqs или\u00A0GitHub Action. Вся\u00A0проверка IEEE CRC32 и\u00A0математика HQS1 работают 100%\u00A0локально в\u00A0браузере\u00A0— файлы никуда не\u00A0отправляются.',
+        drop_title: 'Перетащите файлы .hqsnap или\u00A0.hqlog сюда (выберите 2\u00A0файла .hqsnap для\u00A0diff)',
+        drop_sub: 'Нет своих файлов под\u00A0рукой? Откройте готовое живое демо ниже или\u00A0скачайте примеры на\u00A0диск и\u00A0перетащите сюда.',
         btn_pick: 'Выбрать файл(ы)…',
-        btn_demo_diff: 'Демо: Diff v1 → v2 (.hqsnap)',
-        btn_demo_snap: 'Демо: Аудит папки (.hqsnap)',
-        btn_demo_log: 'Демо: Всплеск в трафике (.hqlog)',
+        btn_guide: 'Что\u00A0это за\u00A0файлы и\u00A0где их\u00A0взять?\u00A0↓',
+        demo_kicker: 'Готовые реальные демо (созданы Rust-бинарником hqs\u00A0v0.2.0)\u00A0— откройте в\u00A01\u00A0клик или\u00A0скачайте',
+        d1_t: '1.\u00A0Diff релиза (v1\u00A0→\u00A0v2)',
+        d1_p: 'Сравнивает два снимка папки и\u00A0ловит XOR-обфускацию, перестановку блоков (Δθ) и\u00A0дописанный хвост EOF в\u00A0JPEG.',
+        d2_t: '2.\u00A0Аудит папки релиза',
+        d2_p: 'Показывает каждый файл в\u00A0снимке: долю шума, параметры медиа, энергии гармоник HQS1 и\u00A0стего/EOF-алерты.',
+        d3_t: '3.\u00A0Всплеск шифрования в\u00A0потоке',
+        d3_p: 'Таймлайн потоковой телеметрии (96\u00A0Б/окно): в\u00A0обычном трафике резко появляется всплеск шифрования и\u00A0скрытая вставка.',
+        btn_open_demo: 'Открыть в\u00A0инспекторе',
+        guide_kicker: 'Справка · Что\u00A0это за\u00A0форматы и\u00A0как\u00A0создать свои файлы',
+        guide_title: 'Что\u00A0такое .hqsnap и\u00A0.hqlog\u00A0— и\u00A0откуда их\u00A0брать?',
+        guide_sub: 'Вместо гигабайтных бэкапов и\u00A0дампов трафика консольная утилита hqs сжимает любую папку или\u00A0байтовый поток в\u00A0компактные бинарные артефакты с\u00A0проверкой CRC32 на\u00A0базе 56-байтной математики HQ-Sphere.',
+        f1_t: '.hqsnap\u00A0— компактная карта целостности и\u00A0стеганографии папки',
+        f1_p: 'Хранит 56-байтный отпечаток HQS1, долю энтропии и\u00A0вердикты стего/EOF (PNG, WebP, BMP, WAV, JPEG) по\u00A0каждому файлу репозитория или\u00A0релиза (63\u00A0файла / 6.4\u00A0МБ помещаются в\u00A08.7\u00A0КБ). Перетащите 1\u00A0файл для\u00A0аудита или\u00A02\u00A0файла (v1\u00A0+\u00A0v2), чтобы найти XOR-подмену, перестановку блоков и\u00A0новые закладки.',
+        f2_t: '.hqlog\u00A0— потоковый «чёрный ящик» энтропии (96\u00A0Б/окно)',
+        f2_p: 'Создаётся командой hqs watch при\u00A0анализе сетевого трафика, образов дисков или\u00A0бэкапов. Каждая 96-байтная запись защищена собственным IEEE CRC32 и\u00A0хранит флаги тревоги (ENCRYPTION_BURST, EMBEDDED_ANOMALY), поэтому лог безопасно читается даже после обрыва записи.',
+        f3_t: 'Где ещё берутся файлы .hqsnap?',
+        f3_p: 'Подключите ANYCRUDE/hqs-audit-action@v1 в\u00A0GitHub Actions, чтобы автоматически прикладывать .hqsnap к\u00A0каждому PR, или\u00A0выгрузите снимок в\u00A0PostgreSQL (pg_hqsphere) командой hqs export --format sql.',
+        code_lbl: 'Как\u00A0создать свои .hqsnap и\u00A0.hqlog (Linux / macOS)',
+        btn_copy: 'Копировать',
+        btn_copied: 'Скопировано',
+        code_note_pre: 'GitHub Action для\u00A0автоматических снимков PR:',
+        kpi_files: 'Файлов',
+        kpi_size: 'Общий объём',
+        kpi_alerts: 'Алерты безопасности',
+        kpi_crc: 'IEEE CRC32 ОК',
+        kpi_unchanged: 'Без\u00A0изменений',
+        kpi_changed: 'Изменено',
+        kpi_add_rem: 'Добавлено / Удалено',
+        kpi_new_alerts: 'Новые алерты',
+        kpi_windows: 'Окон (96\u00A0Б/зап.)',
+        kpi_volume: 'Объём потока',
+        kpi_bursts: 'Всплески шифрования',
+        kpi_emb: 'Скрытые вставки',
+        ph_filter: 'Фильтр по\u00A0пути или\u00A0алерту…',
+        btn_alerts_only: 'Только алерты',
+        th_path: 'Путь',
+        th_size: 'Размер',
+        th_noise: 'Шум',
+        th_media: 'Медиа',
+        th_verdict: 'Вердикт',
+        th_energies: 'Энергии HQS1',
+        th_class: 'Класс',
+        th_dinv: 'd_inv (XOR)',
+        th_theta: 'Δθ (Порядок)',
+        th_detail: 'Детали',
+        th_window: 'Окно',
+        th_offset: 'Смещение',
+        th_len: 'Длина',
+        th_anom: 'Аномалии',
+        th_alert: 'Алерт',
+        st_demo_prefix: 'Открыто готовое демо · ',
       },
     };
 
+    let currentLang = 'en';
+    let lastState = null;
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+    }
+
     function applyLang(lang) {
-      const dict = I18N[lang] || I18N.en;
-      document.documentElement.lang = lang;
-      document.getElementById('lang-en').setAttribute('aria-pressed', String(lang === 'en'));
-      document.getElementById('lang-ru').setAttribute('aria-pressed', String(lang === 'ru'));
+      currentLang = lang === 'ru' ? 'ru' : 'en';
+      const dict = I18N[currentLang];
+      document.documentElement.lang = currentLang;
+      document.getElementById('lang-en').setAttribute('aria-pressed', String(currentLang === 'en'));
+      document.getElementById('lang-ru').setAttribute('aria-pressed', String(currentLang === 'ru'));
       document.querySelectorAll('[data-i18n]').forEach((el) => {
         if (el.dataset.i18n in dict) el.textContent = dict[el.dataset.i18n];
       });
+      try { localStorage.setItem('hqi-lang', currentLang); } catch (_) {}
+      if (lastState) renderState(lastState);
     }
+
     document.getElementById('lang-en').addEventListener('click', () => applyLang('en'));
     document.getElementById('lang-ru').addEventListener('click', () => applyLang('ru'));
-    if ((navigator.language || '').toLowerCase().startsWith('ru')) applyLang('ru');
+
+    const savedLang = (() => { try { return localStorage.getItem('hqi-lang'); } catch (_) { return null; } })();
+    if (savedLang === 'ru' || (!savedLang && (navigator.language || '').toLowerCase().startsWith('ru'))) {
+      applyLang('ru');
+    }
 
     const themeMeta = document.querySelector('meta[name="color-scheme"]');
     document.getElementById('theme-btn').addEventListener('click', () => {
@@ -275,8 +609,24 @@
       try { localStorage.setItem('hqi-color-scheme', next); } catch (_) {}
     });
 
+    document.getElementById('copy-cli').addEventListener('click', async () => {
+      const btn = document.getElementById('copy-cli');
+      try {
+        await navigator.clipboard.writeText(document.getElementById('cli-snippet').textContent);
+        btn.textContent = t('btn_copied');
+        setTimeout(() => { btn.textContent = t('btn_copy'); }, 1400);
+      } catch (_) {}
+    });
+
     const statusEl = document.getElementById('status');
     const outEl = document.getElementById('output');
+
+    function setActiveDemo(cardId) {
+      ['card-diff', 'card-snap', 'card-log'].forEach((id) => {
+        const node = document.getElementById(id);
+        if (node) node.classList.toggle('active', id === cardId);
+      });
+    }
 
     function setStatus(kind, text) {
       statusEl.className = 'status-banner ' + kind;
@@ -284,9 +634,9 @@
     }
 
     function fmtBytes(n) {
-      if (n >= 1024 ** 2) return (n / 1024 ** 2).toFixed(2) + ' MB';
-      if (n >= 1024) return (n / 1024).toFixed(1) + ' KB';
-      return n + ' B';
+      if (n >= 1024 ** 2) return (n / 1024 ** 2).toFixed(2) + '\u00A0MB';
+      if (n >= 1024) return (n / 1024).toFixed(1) + '\u00A0KB';
+      return n + '\u00A0B';
     }
 
     function el(tag, attrs, ...children) {
@@ -316,15 +666,15 @@
       outEl.replaceChildren();
       const alerts = snap.entries.filter((e) => e.hasAlert);
       const kpis = el('div', { class: 'kpis' },
-        makeKpi(snap.entries.length, 'Files', 'acc'),
-        makeKpi(fmtBytes(snap.totalBytes), 'Total Size'),
-        makeKpi(alerts.length, 'Security Alerts', alerts.length ? 'bad' : 'ok'),
-        makeKpi('0x' + snap.crc32.toString(16).padStart(8, '0'), 'IEEE CRC32 OK', 'ok')
+        makeKpi(snap.entries.length, t('kpi_files'), 'acc'),
+        makeKpi(fmtBytes(snap.totalBytes), t('kpi_size')),
+        makeKpi(alerts.length, t('kpi_alerts'), alerts.length ? 'bad' : 'ok'),
+        makeKpi('0x' + snap.crc32.toString(16).padStart(8, '0'), t('kpi_crc'), 'ok')
       );
       outEl.append(kpis);
 
-      const filterInput = el('input', { class: 'filter-input', type: 'search', placeholder: 'Filter path or alert…' });
-      const onlyAlertsBtn = el('button', { class: 'btn', type: 'button', 'aria-pressed': 'false', text: 'Alerts only' });
+      const filterInput = el('input', { class: 'filter-input', type: 'search', placeholder: t('ph_filter') });
+      const onlyAlertsBtn = el('button', { class: 'btn', type: 'button', 'aria-pressed': 'false', text: t('btn_alerts_only') });
       const tbody = el('tbody');
 
       function populate() {
@@ -335,7 +685,7 @@
           if (onlyA && !e.hasAlert) continue;
           if (q && !e.relPath.toLowerCase().includes(q) && !e.mediaFormatName.includes(q)) continue;
           const badge = e.hasAlert
-            ? el('span', { class: 'pill bad', text: e.lsbSuspicious ? `LSB ${(e.rsPayloadEst * 100).toFixed(1)}%` : e.trailingBytes >= 16 ? `EOF +${e.trailingBytes}B` : `ANOM (${e.anomalyCount})` })
+            ? el('span', { class: 'pill bad', text: e.lsbSuspicious ? `LSB ${(e.rsPayloadEst * 100).toFixed(1)}%` : e.trailingBytes >= 16 ? `EOF +${e.trailingBytes}\u00A0B` : `ANOM (${e.anomalyCount})` })
             : el('span', { class: 'pill ok', text: 'OK' });
 
           tbody.append(el('tr', null,
@@ -359,12 +709,12 @@
 
       const table = el('table', null,
         el('thead', null, el('tr', null,
-          el('th', { text: 'Path' }),
-          el('th', { text: 'Size' }),
-          el('th', { text: 'Noise' }),
-          el('th', { text: 'Media' }),
-          el('th', { text: 'Verdict' }),
-          el('th', { text: 'HQS1 Energies' })
+          el('th', { text: t('th_path') }),
+          el('th', { text: t('th_size') }),
+          el('th', { text: t('th_noise') }),
+          el('th', { text: t('th_media') }),
+          el('th', { text: t('th_verdict') }),
+          el('th', { text: t('th_energies') })
         )),
         tbody
       );
@@ -382,10 +732,10 @@
       outEl.replaceChildren();
       const d = diffHqSnaps(oldSnap, newSnap);
       outEl.append(el('div', { class: 'kpis' },
-        makeKpi(d.unchanged, 'Unchanged', 'ok'),
-        makeKpi(d.changed, 'Changed', 'acc'),
-        makeKpi(`+${d.added} / -${d.removed}`, 'Added / Removed'),
-        makeKpi(d.newAlerts, 'New Alerts', d.newAlerts ? 'bad' : 'ok')
+        makeKpi(d.unchanged, t('kpi_unchanged'), 'ok'),
+        makeKpi(d.changed, t('kpi_changed'), 'acc'),
+        makeKpi(`+${d.added} / -${d.removed}`, t('kpi_add_rem')),
+        makeKpi(d.newAlerts, t('kpi_new_alerts'), d.newAlerts ? 'bad' : 'ok')
       ));
 
       const tbody = el('tbody');
@@ -415,11 +765,11 @@
         ),
         el('div', { class: 'tbl-wrap' }, el('table', null,
           el('thead', null, el('tr', null,
-            el('th', { text: 'Class' }),
-            el('th', { text: 'Path' }),
-            el('th', { text: 'd_inv (XOR)' }),
-            el('th', { text: 'Δθ (Order)' }),
-            el('th', { text: 'Detail' })
+            el('th', { text: t('th_class') }),
+            el('th', { text: t('th_path') }),
+            el('th', { text: t('th_dinv') }),
+            el('th', { text: t('th_theta') }),
+            el('th', { text: t('th_detail') })
           )),
           tbody
         ))
@@ -434,13 +784,12 @@
       const totalBytes = recs.reduce((acc, r) => acc + r.chunkLen, 0);
 
       outEl.append(el('div', { class: 'kpis' },
-        makeKpi(recs.length, 'Windows (96 B/rec)', 'acc'),
-        makeKpi(fmtBytes(totalBytes), 'Stream Volume'),
-        makeKpi(bursts, 'Encryption Bursts', bursts ? 'bad' : 'ok'),
-        makeKpi(emb, 'Embedded Anomalies', emb ? 'bad' : 'ok')
+        makeKpi(recs.length, t('kpi_windows'), 'acc'),
+        makeKpi(fmtBytes(totalBytes), t('kpi_volume')),
+        makeKpi(bursts, t('kpi_bursts'), bursts ? 'bad' : 'ok'),
+        makeKpi(emb, t('kpi_emb'), emb ? 'bad' : 'ok')
       ));
 
-      // Build crisp SVG entropy & alert timeline
       const ns = 'http://www.w3.org/2000/svg';
       const W = 960, H = 180, padL = 42, padR = 16, padT = 18, padB = 26;
       const plotW = W - padL - padR, plotH = H - padT - padB;
@@ -448,13 +797,12 @@
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
       svg.setAttribute('class', 'chart-svg');
 
-      const mkSvg = (t, a) => {
-        const n = document.createElementNS(ns, t);
-        for (const [k, v] of Object.entries(a)) n.setAttribute(k, String(v));
+      const mkSvg = (tag, attrs) => {
+        const n = document.createElementNS(ns, tag);
+        for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
         return n;
       };
 
-      // Grid lines at 0%, 50%, 90% (burst line), 100%
       for (const pct of [0, 50, 90, 100]) {
         const y = padT + plotH * (1 - pct / 100);
         svg.append(mkSvg('line', {
@@ -513,37 +861,57 @@
         el('div', { class: 'chart-box' }, svg),
         el('div', { class: 'tbl-wrap' }, el('table', null,
           el('thead', null, el('tr', null,
-            el('th', { text: 'Window' }),
-            el('th', { text: 'Offset' }),
-            el('th', { text: 'Length' }),
-            el('th', { text: 'Noise' }),
-            el('th', { text: 'Anomalies' }),
-            el('th', { text: 'Alert' })
+            el('th', { text: t('th_window') }),
+            el('th', { text: t('th_offset') }),
+            el('th', { text: t('th_len') }),
+            el('th', { text: t('th_noise') }),
+            el('th', { text: t('th_anom') }),
+            el('th', { text: t('th_alert') })
           )),
           tbody
         ))
       ));
     }
 
-    async function handleBuffers(items) {
+    function renderState(state) {
+      const prefix = state.isDemo ? t('st_demo_prefix') : '';
+      setStatus('ok', prefix + state.statusDetail);
+      if (state.mode === 'diff') renderDiff(state.a, state.b);
+      else if (state.mode === 'snap') renderSnapshot(state.snap);
+      else if (state.mode === 'log') renderLog(state.log);
+    }
+
+    async function handleBuffers(items, opts = {}) {
       try {
         if (items.length === 2) {
           const a = decodeHqSnap(items[0].bytes);
           const b = decodeHqSnap(items[1].bytes);
-          setStatus('ok', `CRC32 verified both snapshots: ${items[0].name} → ${items[1].name}`);
-          renderDiff(a, b);
+          lastState = {
+            mode: 'diff', a, b, isDemo: Boolean(opts.isDemo),
+            statusDetail: `CRC32 OK: ${items[0].name} → ${items[1].name}`,
+          };
+          setActiveDemo(opts.cardId || null);
+          renderState(lastState);
           return;
         }
         const { name, bytes } = items[0];
         const kind = detectArtifactType(bytes);
         if (kind === 'hqsnap') {
           const snap = decodeHqSnap(bytes);
-          setStatus('ok', `Loaded HQSNAP01 "${name}" (${snap.entries.length} entries, CRC32 verified)`);
-          renderSnapshot(snap);
+          lastState = {
+            mode: 'snap', snap, isDemo: Boolean(opts.isDemo),
+            statusDetail: `HQSNAP01 "${name}" (${snap.entries.length} entries, CRC32 OK)`,
+          };
+          setActiveDemo(opts.cardId || null);
+          renderState(lastState);
         } else if (kind === 'hqlog') {
           const log = decodeHqLog(bytes);
-          setStatus('ok', `Loaded HQSLOG01 "${name}" (${log.records.length} CRC32-verified records)`);
-          renderLog(log);
+          lastState = {
+            mode: 'log', log, isDemo: Boolean(opts.isDemo),
+            statusDetail: `HQSLOG01 "${name}" (${log.records.length} CRC32-verified records)`,
+          };
+          setActiveDemo(opts.cardId || null);
+          renderState(lastState);
         } else {
           throw new Error(`Unknown binary format in "${name}" (expected HQSNAP01 or HQSLOG01)`);
         }
@@ -559,7 +927,7 @@
         name: f.name,
         bytes: new Uint8Array(await f.arrayBuffer()),
       })));
-      await handleBuffers(loaded);
+      await handleBuffers(loaded, { isDemo: false, cardId: null });
     }
 
     const dz = document.getElementById('dropzone');
@@ -577,19 +945,24 @@
       return { name, bytes: new Uint8Array(await res.arrayBuffer()) };
     }
 
-    document.getElementById('demo-diff').addEventListener('click', async () => {
+    async function loadDemoDiff() {
       const [v1, v2] = await Promise.all([
         fetchDemo('./demo/release_v1.hqsnap', 'release_v1.hqsnap'),
         fetchDemo('./demo/release_v2.hqsnap', 'release_v2.hqsnap'),
       ]);
-      await handleBuffers([v1, v2]);
-    });
+      await handleBuffers([v1, v2], { isDemo: true, cardId: 'card-diff' });
+    }
+
+    document.getElementById('demo-diff').addEventListener('click', loadDemoDiff);
     document.getElementById('demo-snap').addEventListener('click', async () => {
-      await handleBuffers([await fetchDemo('./demo/release_v2.hqsnap', 'release_v2.hqsnap')]);
+      await handleBuffers([await fetchDemo('./demo/release_v2.hqsnap', 'release_v2.hqsnap')], { isDemo: true, cardId: 'card-snap' });
     });
     document.getElementById('demo-log').addEventListener('click', async () => {
-      await handleBuffers([await fetchDemo('./demo/traffic.hqlog', 'traffic.hqlog')]);
+      await handleBuffers([await fetchDemo('./demo/traffic.hqlog', 'traffic.hqlog')], { isDemo: true, cardId: 'card-log' });
     });
+
+    // Auto-load the flagship v1 -> v2 algebraic diff demo on page open so visitors never see a blank screen
+    loadDemoDiff().catch(() => {});
   </script>
 </body>
 </html>
