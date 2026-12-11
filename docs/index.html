@@ -294,6 +294,7 @@
         <button id="lang-en" class="btn" type="button" aria-pressed="true">EN</button>
         <button id="lang-ru" class="btn" type="button" aria-pressed="false">RU</button>
         <button id="theme-btn" class="btn" type="button" data-i18n="btn_theme">Theme</button>
+        <a class="btn" href="https://anycrude.github.io/pg_hqsphere/docs/" target="_blank" rel="noopener noreferrer">Docs&nbsp;↗</a>
         <a class="btn" href="https://anycrude.github.io/pg_hqsphere/" target="_blank" rel="noopener noreferrer">pg_hqsphere&nbsp;↗</a>
         <a class="btn" href="https://github.com/ANYCRUDE/hq-inspector" target="_blank" rel="noopener noreferrer">GitHub&nbsp;↗</a>
       </div>
@@ -419,7 +420,7 @@ curl -fsSL https://github.com/ANYCRUDE/pg_hqsphere/releases/download/v0.2.0/hqs-
 ./hqs snapshot ./my-project --out release_v1.hqsnap
 
 # 3. Record live stream / traffic telemetry into .hqlog:
-cat stream.bin | ./hqs watch --out traffic.hqlog --window-kb 64
+cat stream.bin | ./hqs watch --out traffic.hqlog --chunk-kb 64
 
 # 4. Drag &amp; drop release_v1.hqsnap (or two .hqsnap files) above!</pre>
           <div class="code-note">
@@ -436,6 +437,7 @@ cat stream.bin | ./hqs watch --out traffic.hqlog --window-kb 64
     <div class="wrap foot-row">
       <span>ANYCRUDE · HQ-Sphere Ecosystem · AGPL-3.0 / Commercial</span>
       <span>
+        <a href="https://anycrude.github.io/pg_hqsphere/docs/" target="_blank" rel="noopener noreferrer">Docs</a> ·
         <a href="https://anycrude.github.io/pg_hqsphere/" target="_blank" rel="noopener noreferrer">pg_hqsphere Landing</a> ·
         <a href="https://github.com/ANYCRUDE/hqs-audit-action" target="_blank" rel="noopener noreferrer">hqs-audit-action</a>
       </span>
