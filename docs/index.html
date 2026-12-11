@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      var s = localStorage.getItem('hqi-color-scheme');
+      if (s === 'light' || s === 'dark') document.querySelector('meta[name="color-scheme"]').content = s;
+    } catch (_) {}
+  </script>
+  <title>HQ-Inspector — Zero-Backend Viewer for .hqsnap &amp; .hqlog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg-l: oklch(98.5% 0.004 85);      --bg-d: oklch(14.5% 0.007 260);
+      --surf-l: oklch(95.5% 0.005 85);    --surf-d: oklch(18.5% 0.008 260);
+      --ink-l: oklch(17% 0.012 260);      --ink-d: oklch(94% 0.005 85);
+      --mut-l: oklch(44% 0.012 260);      --mut-d: oklch(68% 0.01 260);
+      --rule-l: oklch(86% 0.008 85);      --rule-d: oklch(28% 0.01 260);
+      --acc-l: oklch(45% 0.16 254);       --acc-d: oklch(73% 0.13 248);
+      --acc-bg-l: oklch(94% 0.025 250);   --acc-bg-d: oklch(23% 0.04 252);
+      --ok-l: oklch(43% 0.13 152);        --ok-d: oklch(74% 0.14 152);
+      --ok-bg-l: oklch(95% 0.03 152);     --ok-bg-d: oklch(22% 0.04 152);
+      --bad-l: oklch(50% 0.19 25);        --bad-d: oklch(70% 0.17 24);
+      --bad-bg-l: oklch(95.5% 0.025 24);  --bad-bg-d: oklch(22% 0.045 24);
+      --warn-l: oklch(54% 0.16 70);       --warn-d: oklch(78% 0.14 75);
+      --warn-bg-l: oklch(95% 0.035 75);   --warn-bg-d: oklch(24% 0.045 70);
+
+      --bg: light-dark(var(--bg-l), var(--bg-d));
+      --surf: light-dark(var(--surf-l), var(--surf-d));
+      --ink: light-dark(var(--ink-l), var(--ink-d));
+      --mut: light-dark(var(--mut-l), var(--mut-d));
+      --rule: light-dark(var(--rule-l), var(--rule-d));
+      --acc: light-dark(var(--acc-l), var(--acc-d));
+      --acc-bg: light-dark(var(--acc-bg-l), var(--acc-bg-d));
+      --ok: light-dark(var(--ok-l), var(--ok-d));
+      --ok-bg: light-dark(var(--ok-bg-l), var(--ok-bg-d));
+      --bad: light-dark(var(--bad-l), var(--bad-d));
+      --bad-bg: light-dark(var(--bad-bg-l), var(--bad-bg-d));
+      --warn: light-dark(var(--warn-l), var(--warn-d));
+      --warn-bg: light-dark(var(--warn-bg-l), var(--warn-bg-d));
+
+      --serif: "IBM Plex Serif", Georgia, serif;
+      --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    a { color: var(--acc); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .wrap { width: min(1140px, calc(100% - 36px)); margin-inline: auto; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: color-mix(in oklab, var(--bg) 90%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--rule);
+    }
+    .bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; min-height: 56px; flex-wrap: wrap;
+    }
+    .brand {
+      font-family: var(--mono); font-weight: 600; font-size: 14px;
+      color: var(--ink); display: inline-flex; gap: 8px; align-items: baseline;
+    }
+    .brand small { color: var(--mut); font-weight: 500; font-size: 11px; }
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      appearance: none; cursor: pointer;
+      font-family: var(--mono); font-size: 12px; font-weight: 500;
+      padding: 6px 11px; border-radius: 6px;
+      border: 1px solid var(--rule); background: var(--surf); color: var(--ink);
+    }
+    .btn:hover { border-color: var(--acc); color: var(--acc); }
+    .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .btn.primary:hover { background: var(--acc); border-color: var(--acc); color: #fff; }
+    .btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+    main { padding: 28px 0 56px; }
+    h1 {
+      font-family: var(--serif); font-weight: 500; font-size: clamp(1.65rem, 3vw, 2.3rem);
+      margin: 0 0 8px; letter-spacing: -0.02em;
+    }
+    .lead { margin: 0 0 22px; color: var(--mut); max-width: 72ch; font-size: 14.5px; }
+
+    .dropzone {
+      border: 1.5px dashed var(--rule); border-radius: 10px;
+      padding: 26px 20px; text-align: center; background: var(--surf);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .dropzone.drag { border-color: var(--acc); background: var(--acc-bg); }
+    .drop-title { font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+    .drop-sub { font-family: var(--mono); font-size: 12px; color: var(--mut); margin-bottom: 16px; }
+    .drop-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+    .status-banner {
+      margin-top: 16px; padding: 10px 14px; border-radius: 6px;
+      font-family: var(--mono); font-size: 12px; display: none;
+    }
+    .status-banner.err { display: block; background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad); }
+    .status-banner.ok { display: block; background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+
+    .kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px; margin: 22px 0;
+    }
+    .kpi {
+      border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; background: var(--surf);
+    }
+    .kpi-v { font-family: var(--mono); font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .kpi-v.bad { color: var(--bad); }
+    .kpi-v.ok { color: var(--ok); }
+    .kpi-v.acc { color: var(--acc); }
+    .kpi-l { font-family: var(--mono); font-size: 11px; color: var(--mut); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    .panel {
+      border: 1px solid var(--rule); border-radius: 8px; background: var(--bg);
+      margin-top: 20px; overflow: hidden;
+    }
+    .panel-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 12px 16px; background: var(--surf); border-bottom: 1px solid var(--rule);
+    }
+    .panel-title { font-family: var(--mono); font-size: 12.5px; font-weight: 600; }
+    .filter-input {
+      font-family: var(--mono); font-size: 12px; padding: 5px 10px;
+      border-radius: 5px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink);
+      min-width: 210px;
+    }
+
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+    th, td { padding: 9px 13px; text-align: left; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    th {
+      font-family: var(--mono); font-size: 11px; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--mut); background: var(--surf); white-space: nowrap;
+    }
+    td.mono { font-family: var(--mono); font-size: 12px; }
+
+    .pill {
+      display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 600;
+      padding: 2px 7px; border-radius: 4px; white-space: nowrap;
+    }
+    .pill.ok { background: var(--ok-bg); color: var(--ok); }
+    .pill.bad { background: var(--bad-bg); color: var(--bad); }
+    .pill.warn { background: var(--warn-bg); color: var(--warn); }
+    .pill.acc { background: var(--acc-bg); color: var(--acc); }
+
+    .chart-box { padding: 16px; border-bottom: 1px solid var(--rule); }
+    .chart-svg { display: block; width: 100%; height: auto; }
+
+    footer {
+      border-top: 1px solid var(--rule); padding: 20px 0;
+      font-family: var(--mono); font-size: 12px; color: var(--mut);
+    }
+    .foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#">
+        <span>hq-inspector</span>
+        <small>v0.2 · 100% local · zero backend</small>
+      </a>
+      <div class="controls">
+        <button id="lang-en" class="btn" type="button" aria-pressed="true">EN</button>
+        <button id="lang-ru" class="btn" type="button" aria-pressed="false">RU</button>
+        <button id="theme-btn" class="btn" type="button">Theme</button>
+        <a class="btn" href="https://github.com/ANYCRUDE/pg_hqsphere" target="_blank" rel="noopener noreferrer">pg_hqsphere ↗</a>
+        <a class="btn" href="https://github.com/ANYCRUDE/hq-inspector" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1 data-i18n="title">Local Binary Inspector for .hqsnap &amp; .hqlog</h1>
+    <p class="lead" data-i18n="lead">
+      Drop one .hqsnap (integrity &amp; stego audit), two .hqsnap files (algebraic diff: XOR, block swaps, new alerts), or one .hqlog (streaming entropy &amp; encryption burst timeline). All IEEE CRC32 checks and HQS1 math run locally in your browser — nothing is uploaded.
+    </p>
+
+    <div id="dropzone" class="dropzone">
+      <div class="drop-title" data-i18n="drop_title">Drop .hqsnap or .hqlog files here (select 2 .hqsnap files to diff)</div>
+      <div class="drop-sub" data-i18n="drop_sub">Supports HQSNAP01 (directory snapshot) · HQSLOG01 (96 B/record append-only stream log)</div>
+      <div class="drop-actions">
+        <label class="btn primary" style="display:inline-flex;align-items:center">
+          <span data-i18n="btn_pick">Open file(s)…</span>
+          <input id="file-input" type="file" multiple accept=".hqsnap,.hqlog" hidden />
+        </label>
+        <button id="demo-diff" class="btn" type="button" data-i18n="btn_demo_diff">Load Demo: v1 → v2 Diff (.hqsnap)</button>
+        <button id="demo-snap" class="btn" type="button" data-i18n="btn_demo_snap">Load Demo: Audit (.hqsnap)</button>
+        <button id="demo-log" class="btn" type="button" data-i18n="btn_demo_log">Load Demo: Stream Burst (.hqlog)</button>
+      </div>
+    </div>
+
+    <div id="status" class="status-banner" role="status"></div>
+    <div id="output"></div>
+  </main>
+
+  <footer>
+    <div class="wrap foot-row">
+      <span>ANYCRUDE · HQ-Sphere Ecosystem · AGPL-3.0 / Commercial</span>
+      <span>
+        <a href="https://anycrude.github.io/pg_hqsphere/" target="_blank" rel="noopener noreferrer">pg_hqsphere Landing</a> ·
+        <a href="https://github.com/ANYCRUDE/hqs-audit-action" target="_blank" rel="noopener noreferrer">hqs-audit-action</a>
+      </span>
+    </div>
+  </footer>
+
+  <script type="module">
+    import {
+      detectArtifactType,
+      decodeHqSnap,
+      decodeHqLog,
+      diffHqSnaps,
+    } from './decoder.js';
+
+    const I18N = {
+      en: {
+        title: 'Local Binary Inspector for .hqsnap & .hqlog',
+        lead: 'Drop one .hqsnap (integrity & stego audit), two .hqsnap files (algebraic diff: XOR, block swaps, new alerts), or one .hqlog (streaming entropy & encryption burst timeline). All IEEE CRC32 checks and HQS1 math run locally in your browser — nothing is uploaded.',
+        drop_title: 'Drop .hqsnap or .hqlog files here (select 2 .hqsnap files to diff)',
+        drop_sub: 'Supports HQSNAP01 (directory snapshot) · HQSLOG01 (96 B/record append-only stream log)',
+        btn_pick: 'Open file(s)…',
+        btn_demo_diff: 'Load Demo: v1 → v2 Diff (.hqsnap)',
+        btn_demo_snap: 'Load Demo: Audit (.hqsnap)',
+        btn_demo_log: 'Load Demo: Stream Burst (.hqlog)',
+      },
+      ru: {
+        title: 'Локальный инспектор для .hqsnap и .hqlog',
+        lead: 'Перетащите один .hqsnap (аудит целостности и стеганографии), два .hqsnap (алгебраический diff: XOR, перестановка блоков, новые алерты) или .hqlog (таймлайн энтропии и всплесков шифрования). Проверка IEEE CRC32 и расчёт HQS1 работают локально в браузере — файлы никуда не отправляются.',
+        drop_title: 'Перетащите .hqsnap или .hqlog сюда (выберите 2 файла .hqsnap для diff)',
+        drop_sub: 'Поддерживаются HQSNAP01 (снимок папки) · HQSLOG01 (потоковый лог 96 Б/запись)',
+        btn_pick: 'Выбрать файл(ы)…',
+        btn_demo_diff: 'Демо: Diff v1 → v2 (.hqsnap)',
+        btn_demo_snap: 'Демо: Аудит папки (.hqsnap)',
+        btn_demo_log: 'Демо: Всплеск в трафике (.hqlog)',
+      },
+    };
+
+    function applyLang(lang) {
+      const dict = I18N[lang] || I18N.en;
+      document.documentElement.lang = lang;
+      document.getElementById('lang-en').setAttribute('aria-pressed', String(lang === 'en'));
+      document.getElementById('lang-ru').setAttribute('aria-pressed', String(lang === 'ru'));
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        if (el.dataset.i18n in dict) el.textContent = dict[el.dataset.i18n];
+      });
+    }
+    document.getElementById('lang-en').addEventListener('click', () => applyLang('en'));
+    document.getElementById('lang-ru').addEventListener('click', () => applyLang('ru'));
+    if ((navigator.language || '').toLowerCase().startsWith('ru')) applyLang('ru');
+
+    const themeMeta = document.querySelector('meta[name="color-scheme"]');
+    document.getElementById('theme-btn').addEventListener('click', () => {
+      const isDark = themeMeta.content === 'dark' || (themeMeta.content === 'light dark' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      const next = isDark ? 'light' : 'dark';
+      themeMeta.content = next;
+      try { localStorage.setItem('hqi-color-scheme', next); } catch (_) {}
+    });
+
+    const statusEl = document.getElementById('status');
+    const outEl = document.getElementById('output');
+
+    function setStatus(kind, text) {
+      statusEl.className = 'status-banner ' + kind;
+      statusEl.textContent = text;
+    }
+
+    function fmtBytes(n) {
+      if (n >= 1024 ** 2) return (n / 1024 ** 2).toFixed(2) + ' MB';
+      if (n >= 1024) return (n / 1024).toFixed(1) + ' KB';
+      return n + ' B';
+    }
+
+    function el(tag, attrs, ...children) {
+      const node = document.createElement(tag);
+      if (attrs) {
+        for (const [k, v] of Object.entries(attrs)) {
+          if (k === 'class') node.className = v;
+          else if (k === 'text') node.textContent = v;
+          else node.setAttribute(k, v);
+        }
+      }
+      for (const ch of children) {
+        if (ch == null) continue;
+        node.append(typeof ch === 'string' ? document.createTextNode(ch) : ch);
+      }
+      return node;
+    }
+
+    function makeKpi(value, label, cls = '') {
+      return el('div', { class: 'kpi' },
+        el('div', { class: 'kpi-v ' + cls, text: String(value) }),
+        el('div', { class: 'kpi-l', text: label })
+      );
+    }
+
+    function renderSnapshot(snap) {
+      outEl.replaceChildren();
+      const alerts = snap.entries.filter((e) => e.hasAlert);
+      const kpis = el('div', { class: 'kpis' },
+        makeKpi(snap.entries.length, 'Files', 'acc'),
+        makeKpi(fmtBytes(snap.totalBytes), 'Total Size'),
+        makeKpi(alerts.length, 'Security Alerts', alerts.length ? 'bad' : 'ok'),
+        makeKpi('0x' + snap.crc32.toString(16).padStart(8, '0'), 'IEEE CRC32 OK', 'ok')
+      );
+      outEl.append(kpis);
+
+      const filterInput = el('input', { class: 'filter-input', type: 'search', placeholder: 'Filter path or alert…' });
+      const onlyAlertsBtn = el('button', { class: 'btn', type: 'button', 'aria-pressed': 'false', text: 'Alerts only' });
+      const tbody = el('tbody');
+
+      function populate() {
+        tbody.replaceChildren();
+        const q = filterInput.value.trim().toLowerCase();
+        const onlyA = onlyAlertsBtn.getAttribute('aria-pressed') === 'true';
+        for (const e of snap.entries) {
+          if (onlyA && !e.hasAlert) continue;
+          if (q && !e.relPath.toLowerCase().includes(q) && !e.mediaFormatName.includes(q)) continue;
+          const badge = e.hasAlert
+            ? el('span', { class: 'pill bad', text: e.lsbSuspicious ? `LSB ${(e.rsPayloadEst * 100).toFixed(1)}%` : e.trailingBytes >= 16 ? `EOF +${e.trailingBytes}B` : `ANOM (${e.anomalyCount})` })
+            : el('span', { class: 'pill ok', text: 'OK' });
+
+          tbody.append(el('tr', null,
+            el('td', { class: 'mono', text: e.relPath }),
+            el('td', { class: 'mono', text: fmtBytes(e.sizeBytes) }),
+            el('td', { class: 'mono', text: (e.noiseRatio * 100).toFixed(1) + '%' }),
+            el('td', { class: 'mono', text: e.mediaFormat ? `${e.mediaFormatName} (${e.mediaWidth}×${e.mediaHeight})` : '—' }),
+            el('td', null, badge),
+            el('td', { class: 'mono', text: e.fp ? `E0=${e.fp.e0.toFixed(4)} E1=${e.fp.e1.toFixed(4)}` : '—' })
+          ));
+        }
+      }
+
+      filterInput.addEventListener('input', populate);
+      onlyAlertsBtn.addEventListener('click', () => {
+        const cur = onlyAlertsBtn.getAttribute('aria-pressed') === 'true';
+        onlyAlertsBtn.setAttribute('aria-pressed', String(!cur));
+        populate();
+      });
+      populate();
+
+      const table = el('table', null,
+        el('thead', null, el('tr', null,
+          el('th', { text: 'Path' }),
+          el('th', { text: 'Size' }),
+          el('th', { text: 'Noise' }),
+          el('th', { text: 'Media' }),
+          el('th', { text: 'Verdict' }),
+          el('th', { text: 'HQS1 Energies' })
+        )),
+        tbody
+      );
+
+      outEl.append(el('div', { class: 'panel' },
+        el('div', { class: 'panel-head' },
+          el('span', { class: 'panel-title', text: `HQSNAP01 · ${snap.rootLabel}` }),
+          el('div', { class: 'controls' }, filterInput, onlyAlertsBtn)
+        ),
+        el('div', { class: 'tbl-wrap' }, table)
+      ));
+    }
+
+    function renderDiff(oldSnap, newSnap) {
+      outEl.replaceChildren();
+      const d = diffHqSnaps(oldSnap, newSnap);
+      outEl.append(el('div', { class: 'kpis' },
+        makeKpi(d.unchanged, 'Unchanged', 'ok'),
+        makeKpi(d.changed, 'Changed', 'acc'),
+        makeKpi(`+${d.added} / -${d.removed}`, 'Added / Removed'),
+        makeKpi(d.newAlerts, 'New Alerts', d.newAlerts ? 'bad' : 'ok')
+      ));
+
+      const tbody = el('tbody');
+      const pillMap = {
+        new_alert: ['bad', 'NEW ALERT'],
+        xor_obfuscated: ['warn', 'XOR_OBF'],
+        block_reordered: ['warn', 'REORDER'],
+        modified: ['acc', 'MODIFIED'],
+        added: ['ok', 'ADDED'],
+        removed: ['bad', 'REMOVED'],
+      };
+
+      for (const c of d.changes) {
+        const [pCls, pTxt] = pillMap[c.kind] || ['acc', c.kind];
+        tbody.append(el('tr', null,
+          el('td', null, el('span', { class: 'pill ' + pCls, text: pTxt })),
+          el('td', { class: 'mono', text: c.relPath }),
+          el('td', { class: 'mono', text: c.metrics ? c.metrics.dInv.toFixed(5) : '—' }),
+          el('td', { class: 'mono', text: c.metrics ? c.metrics.deltaThetaDeg.toFixed(2) + '°' : '—' }),
+          el('td', { class: 'mono', text: c.detail })
+        ));
+      }
+
+      outEl.append(el('div', { class: 'panel' },
+        el('div', { class: 'panel-head' },
+          el('span', { class: 'panel-title', text: `Algebraic Diff · ${oldSnap.rootLabel} → ${newSnap.rootLabel}` })
+        ),
+        el('div', { class: 'tbl-wrap' }, el('table', null,
+          el('thead', null, el('tr', null,
+            el('th', { text: 'Class' }),
+            el('th', { text: 'Path' }),
+            el('th', { text: 'd_inv (XOR)' }),
+            el('th', { text: 'Δθ (Order)' }),
+            el('th', { text: 'Detail' })
+          )),
+          tbody
+        ))
+      ));
+    }
+
+    function renderLog(log) {
+      outEl.replaceChildren();
+      const recs = log.records;
+      const bursts = recs.filter((r) => r.alertLabels.includes('ENCRYPTION_BURST')).length;
+      const emb = recs.filter((r) => r.alertLabels.includes('EMBEDDED_ANOMALY')).length;
+      const totalBytes = recs.reduce((acc, r) => acc + r.chunkLen, 0);
+
+      outEl.append(el('div', { class: 'kpis' },
+        makeKpi(recs.length, 'Windows (96 B/rec)', 'acc'),
+        makeKpi(fmtBytes(totalBytes), 'Stream Volume'),
+        makeKpi(bursts, 'Encryption Bursts', bursts ? 'bad' : 'ok'),
+        makeKpi(emb, 'Embedded Anomalies', emb ? 'bad' : 'ok')
+      ));
+
+      // Build crisp SVG entropy & alert timeline
+      const ns = 'http://www.w3.org/2000/svg';
+      const W = 960, H = 180, padL = 42, padR = 16, padT = 18, padB = 26;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.setAttribute('class', 'chart-svg');
+
+      const mkSvg = (t, a) => {
+        const n = document.createElementNS(ns, t);
+        for (const [k, v] of Object.entries(a)) n.setAttribute(k, String(v));
+        return n;
+      };
+
+      // Grid lines at 0%, 50%, 90% (burst line), 100%
+      for (const pct of [0, 50, 90, 100]) {
+        const y = padT + plotH * (1 - pct / 100);
+        svg.append(mkSvg('line', {
+          x1: padL, x2: W - padR, y1: y, y2: y,
+          stroke: pct === 90 ? 'var(--bad)' : 'var(--rule)',
+          'stroke-dasharray': pct === 90 ? '4 4' : 'none',
+          'stroke-width': 1,
+        }));
+        const lbl = mkSvg('text', {
+          x: padL - 6, y: y + 4, 'text-anchor': 'end',
+          fill: pct === 90 ? 'var(--bad)' : 'var(--mut)',
+          'font-family': 'JetBrains Mono, monospace', 'font-size': 10,
+        });
+        lbl.textContent = pct + '%';
+        svg.append(lbl);
+      }
+
+      if (recs.length > 0) {
+        const stepX = recs.length > 1 ? plotW / (recs.length - 1) : 0;
+        const pts = recs.map((r, i) => {
+          const x = padL + i * stepX;
+          const y = padT + plotH * (1 - Math.min(1, Math.max(0, r.noiseRatio)));
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(' ');
+        svg.append(mkSvg('polyline', {
+          points: pts, fill: 'none', stroke: 'var(--acc)', 'stroke-width': 2.2,
+        }));
+
+        recs.forEach((r, i) => {
+          const x = padL + i * stepX;
+          const y = padT + plotH * (1 - Math.min(1, Math.max(0, r.noiseRatio)));
+          const color = r.hasHighAlert ? 'var(--bad)' : r.alertFlags ? 'var(--warn)' : 'var(--ok)';
+          svg.append(mkSvg('circle', {
+            cx: x, cy: y, r: r.hasHighAlert ? 5.5 : 3.5, fill: color,
+          }));
+        });
+      }
+
+      const tbody = el('tbody');
+      for (const r of recs) {
+        const pCls = r.hasHighAlert ? 'bad' : r.alertFlags ? 'warn' : 'ok';
+        tbody.append(el('tr', null,
+          el('td', { class: 'mono', text: '#' + r.index }),
+          el('td', { class: 'mono', text: fmtBytes(r.streamOffset) }),
+          el('td', { class: 'mono', text: fmtBytes(r.chunkLen) }),
+          el('td', { class: 'mono', text: (r.noiseRatio * 100).toFixed(1) + '%' }),
+          el('td', { class: 'mono', text: String(r.anomalyCount) }),
+          el('td', null, el('span', { class: 'pill ' + pCls, text: r.alertLabels }))
+        ));
+      }
+
+      outEl.append(el('div', { class: 'panel' },
+        el('div', { class: 'panel-head' },
+          el('span', { class: 'panel-title', text: 'HQSLOG01 · Stream Entropy & Alert Timeline (per-record CRC32 verified)' })
+        ),
+        el('div', { class: 'chart-box' }, svg),
+        el('div', { class: 'tbl-wrap' }, el('table', null,
+          el('thead', null, el('tr', null,
+            el('th', { text: 'Window' }),
+            el('th', { text: 'Offset' }),
+            el('th', { text: 'Length' }),
+            el('th', { text: 'Noise' }),
+            el('th', { text: 'Anomalies' }),
+            el('th', { text: 'Alert' })
+          )),
+          tbody
+        ))
+      ));
+    }
+
+    async function handleBuffers(items) {
+      try {
+        if (items.length === 2) {
+          const a = decodeHqSnap(items[0].bytes);
+          const b = decodeHqSnap(items[1].bytes);
+          setStatus('ok', `CRC32 verified both snapshots: ${items[0].name} → ${items[1].name}`);
+          renderDiff(a, b);
+          return;
+        }
+        const { name, bytes } = items[0];
+        const kind = detectArtifactType(bytes);
+        if (kind === 'hqsnap') {
+          const snap = decodeHqSnap(bytes);
+          setStatus('ok', `Loaded HQSNAP01 "${name}" (${snap.entries.length} entries, CRC32 verified)`);
+          renderSnapshot(snap);
+        } else if (kind === 'hqlog') {
+          const log = decodeHqLog(bytes);
+          setStatus('ok', `Loaded HQSLOG01 "${name}" (${log.records.length} CRC32-verified records)`);
+          renderLog(log);
+        } else {
+          throw new Error(`Unknown binary format in "${name}" (expected HQSNAP01 or HQSLOG01)`);
+        }
+      } catch (err) {
+        setStatus('err', String(err.message || err));
+      }
+    }
+
+    async function handleFiles(fileList) {
+      const files = Array.from(fileList).slice(0, 2);
+      if (!files.length) return;
+      const loaded = await Promise.all(files.map(async (f) => ({
+        name: f.name,
+        bytes: new Uint8Array(await f.arrayBuffer()),
+      })));
+      await handleBuffers(loaded);
+    }
+
+    const dz = document.getElementById('dropzone');
+    document.getElementById('file-input').addEventListener('change', (e) => handleFiles(e.target.files));
+    dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('drag'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+    dz.addEventListener('drop', (e) => {
+      e.preventDefault(); dz.classList.remove('drag');
+      handleFiles(e.dataTransfer.files);
+    });
+
+    async function fetchDemo(url, name) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`Failed to fetch ${url} (${res.status})`);
+      return { name, bytes: new Uint8Array(await res.arrayBuffer()) };
+    }
+
+    document.getElementById('demo-diff').addEventListener('click', async () => {
+      const [v1, v2] = await Promise.all([
+        fetchDemo('./demo/release_v1.hqsnap', 'release_v1.hqsnap'),
+        fetchDemo('./demo/release_v2.hqsnap', 'release_v2.hqsnap'),
+      ]);
+      await handleBuffers([v1, v2]);
+    });
+    document.getElementById('demo-snap').addEventListener('click', async () => {
+      await handleBuffers([await fetchDemo('./demo/release_v2.hqsnap', 'release_v2.hqsnap')]);
+    });
+    document.getElementById('demo-log').addEventListener('click', async () => {
+      await handleBuffers([await fetchDemo('./demo/traffic.hqlog', 'traffic.hqlog')]);
+    });
+  </script>
+</body>
+</html>

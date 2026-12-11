@@ -1,0 +1,35 @@
+name: Verify Decoder
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-decoder:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify JS binary decoders against real Rust-generated .hqsnap and .hqlog
+        run: |
+          node -e '
+            import("./docs/decoder.js").then(async (m) => {
+              const fs = await import("node:fs");
+              const assert = (await import("node:assert/strict")).default;
+              const v1 = m.decodeHqSnap(new Uint8Array(fs.readFileSync("docs/demo/release_v1.hqsnap")));
+              const v2 = m.decodeHqSnap(new Uint8Array(fs.readFileSync("docs/demo/release_v2.hqsnap")));
+              const diff = m.diffHqSnaps(v1, v2);
+              const kinds = new Map(diff.changes.map(c => [c.relPath, c.kind]));
+              assert.equal(kinds.get("firmware/driver.bin"), "xor_obfuscated");
+              assert.equal(kinds.get("firmware/bootloader.bin"), "block_reordered");
+              assert.equal(kinds.get("assets/banner.jpg"), "new_alert");
+              const log = m.decodeHqLog(new Uint8Array(fs.readFileSync("docs/demo/traffic.hqlog")));
+              assert.equal(log.records.length, 12);
+              assert.ok(log.records.some(r => r.alertLabels.includes("ENCRYPTION_BURST")));
+              assert.ok(log.records.some(r => r.alertLabels.includes("EMBEDDED_ANOMALY")));
+              console.log("DEMO_DECODER_VERIFIED_OK", diff.changes.length, "changes,", log.records.length, "log windows");
+            });
+          '
