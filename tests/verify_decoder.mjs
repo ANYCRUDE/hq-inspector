@@ -15,13 +15,20 @@ const snapBytes = new Uint8Array(fs.readFileSync(snapPath));
 assert.equal(detectArtifactType(snapBytes), 'hqsnap');
 const snap = decodeHqSnap(snapBytes);
 assert.ok(snap.entries.length > 10, `expected >10 entries, got ${snap.entries.length}`);
-assert.ok(snap.entries[0].fp && snap.entries[0].fp.hex.startsWith('48515331'));
-console.log(`HQSNAP01 OK: label=${snap.rootLabel}, entries=${snap.entries.length}, totalBytes=${snap.totalBytes}, crc32=0x${snap.crc32.toString(16)}`);
+for (const entry of snap.entries) {
+  if (entry.skippedLarge) assert.equal(entry.fp, null);
+  else assert.ok(entry.fp.hex.startsWith('48515331'));
+}
+console.log(`HQSNAP0${snap.version} OK: label=${snap.rootLabel}, entries=${snap.entries.length}, totalBytes=${snap.totalBytes}, crc32=0x${snap.crc32.toString(16)}`);
 
 // Self-diff must report 0 changes
 const selfDiff = diffHqSnaps(snap, snap);
-assert.equal(selfDiff.unchanged, snap.entries.length);
-assert.equal(selfDiff.changes.length, 0);
+const skipped = snap.entries.filter(entry => entry.skippedLarge).length;
+assert.equal(selfDiff.unchanged, snap.entries.length - skipped);
+assert.equal(selfDiff.byteVerifiedUnchangedCount, snap.version === 2 ? selfDiff.unchanged : 0);
+assert.equal(selfDiff.unanalyzed, skipped);
+assert.equal(selfDiff.changes.length, skipped);
+assert.ok(selfDiff.changes.every(change => change.kind === 'unanalyzed'));
 
 // Tamper 1 bit -> CRC32 must throw
 const tamperedSnap = new Uint8Array(snapBytes);

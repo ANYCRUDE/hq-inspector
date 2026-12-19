@@ -2,7 +2,7 @@ name: Verify Decoder
 
 on:
   push:
-    branches: [main]
+    branches: [main, "release/**"]
   pull_request:
 
 jobs:
@@ -33,3 +33,5 @@ jobs:
               console.log("DEMO_DECODER_VERIFIED_OK", diff.changes.length, "changes,", log.records.length, "log windows");
             });
           '
+      - name: Check coverage, malformed records and numerical compatibility
+        run: node tests/compatibility.mjs
